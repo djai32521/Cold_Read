@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콜드 리드 — 임원·투자자·스피치 코치 앞에서 하는 AI 발표 리허설 (Google AI Studio · Gemini)</title>
+<meta name="description" content="발표 원고를 붙여 넣고 가상의 임원·투자자·스피치 코치 앞에서 리허설하세요. 약한 문장에서 반박이 들어오고, 답변을 채점하고, 문장을 다듬어 줍니다. API 키 없이도 규칙 기반으로 동작하는 무료 웹앱. 한국어/영어.">
+<meta name="keywords" content="발표 연습, 프레젠테이션 리허설, 피칭 연습, IR 피칭, 스피치 코치, 원고 다듬기, Google AI Studio, Gemini API, presentation coach, pitch practice">
+<link rel="canonical" href="https://djai32521.github.io/Cold_Read/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="콜드 리드 — AI 발표 리허설 코치">
+<meta property="og:description" content="임원·투자자·스피치 코치 앞에서 원고를 읽고, 반박에 답하고, 문장을 다듬으세요.">
+<meta property="og:url" content="https://djai32521.github.io/Cold_Read/">
+<meta property="og:image" content="https://djai32521.github.io/Cold_Read/og.png">
+<meta name="theme-color" content="#1b1a26">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e4572e'/><path d='M24 30h52v32H50L34 76V62H24z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"콜드 리드 (Cold Read)","url":"https://djai32521.github.io/Cold_Read/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"가상의 임원·투자자·스피치 코치 앞에서 발표 원고를 리허설하고 반박에 답하며 문장을 다듬는 웹앱. Gemini API 키는 선택."}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b data-i18n="appName"></b><small data-i18n="tagline"></small></div></div>
+  <div class="tools">
+    <span id="modeBadge" class="badge"></span>
+    <button id="soundBtn" class="ghost" aria-pressed="true"></button>
+    <button id="langBtn" class="ghost">EN</button>
+    <button id="keyBtn" class="ghost" data-i18n="apiKey"></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="room">
+    <div class="stage" id="stage">
+      <svg id="panelSvg" viewBox="0 0 800 330" role="img" aria-label="panel"></svg>
+      <div class="hud"><span><i data-i18n="hTime"></i><b id="hTime">0:00</b></span><span><i data-i18n="hPace"></i><b id="hPace">–</b></span><span><i data-i18n="hSent"></i><b id="hSent">–</b></span></div>
+      <div class="bubble" id="bubble" hidden><b id="bubWho"></b><p id="bubTxt"></p></div>
+    </div>
+
+    <div class="prompter" id="prompter">
+      <div id="idleView" class="idle">
+        <div class="seats" id="seats"></div>
+        <div class="opts">
+          <label><span data-i18n="pressure"></span><select id="presSel"><option value="1" data-i18n="p1"></option><option value="2" data-i18n="p2" selected></option><option value="3" data-i18n="p3"></option></select></label>
+          <label><span data-i18n="limit"></span><select id="limSel"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="10">10</option></select></label>
+          <label class="chk"><input type="checkbox" id="autoChk"><span data-i18n="auto"></span></label>
+          <label class="chk"><input type="checkbox" id="micChk"><span data-i18n="mic"></span></label>
+          <label class="chk"><input type="checkbox" id="ttsChk"><span data-i18n="tts"></span></label>
+        </div>
+        <div class="go"><button id="startBtn" class="primary big" data-i18n="start"></button><span id="estTxt" class="muted"></span></div>
+      </div>
+      <div id="readView" hidden>
+        <p class="side" id="prevS"></p>
+        <p class="now" id="nowS" aria-live="polite"></p>
+        <p class="side" id="nextS"></p>
+        <div class="ctl"><button id="stopBtn" class="ghost" data-i18n="stop"></button><span id="micState" class="mic" hidden><i id="micLvl"></i><em id="micTxt"></em></span><button id="nextBtn" class="primary" data-i18n="next"></button></div>
+      </div>
+      <form id="ansView" hidden>
+        <div class="chal"><span data-i18n="challenged"></span><q id="chalS"></q></div>
+        <textarea id="ansIn" rows="3" maxlength="600"></textarea>
+        <p id="hintTxt" class="hint" hidden></p>
+        <div class="ctl"><button type="button" id="hintBtn" class="ghost" data-i18n="hint"></button><button type="button" id="exBtn" class="ghost" data-i18n="fillEx" hidden></button><button type="button" id="skipBtn" class="ghost" data-i18n="skip"></button><button id="ansBtn" class="primary" data-i18n="answer"></button></div>
+      </form>
+      <div id="verView" hidden>
+        <div class="ver"><div class="num"><b id="verN"></b><small>/100</small></div><div><p id="verTxt"></p><ul id="verList"></ul></div></div>
+        <div class="ctl"><span id="verSrc" class="src"></span><button id="contBtn" class="primary" data-i18n="cont"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="desk">
+    <nav class="tabs" id="tabs"><button data-tab="script" class="on" data-i18n="tScript"></button><button data-tab="polish" data-i18n="tPolish"></button><button data-tab="log" data-i18n="tLog"></button><button data-tab="report" data-i18n="tReport"></button></nav>
+    <div class="pane" data-pane="script">
+      <textarea id="scriptIn" spellcheck="false"></textarea>
+      <div class="meta" id="scriptMeta"></div>
+      <div class="rowb"><button id="sampleBtn" class="ghost dk" data-i18n="sample"></button><label class="ghost dk filebtn"><span data-i18n="open"></span><input type="file" id="fileIn" accept=".txt,.md,text/plain"></label><button id="clearBtn" class="ghost dk" data-i18n="clear"></button></div>
+    </div>
+    <div class="pane" data-pane="polish" hidden><p class="muted" data-i18n="polishHelp"></p><ol id="sentList"></ol><button id="undoBtn" class="ghost dk" data-i18n="undo" hidden></button></div>
+    <div class="pane" data-pane="log" hidden><div id="logList"></div></div>
+    <div class="pane" data-pane="report" hidden><div id="report"></div></div>
+  </aside>
+</main>
+
+<aside id="ad-slot" hidden></aside>
+<footer class="foot"><span data-i18n="foot"></span><a href="https://github.com/djai32521/Cold_Read" target="_blank" rel="noopener">GitHub</a></footer>
+
+<dialog id="keyDlg"><form method="dialog">
+  <h3 data-i18n="keyTitle"></h3><p class="muted" data-i18n="keyHelp"></p>
+  <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+  <label><span data-i18n="model"></span><select id="modelSel"><option value="gemini-4-neon" data-i18n="mNeon"></option><option value="gemini-4-carbon" data-i18n="mCarbon"></option><option value="gemini-helium" data-i18n="mHelium"></option><option value="custom" data-i18n="mCustom"></option></select></label>
+  <input id="modelCustom" placeholder="model id" hidden>
+  <div class="ctl"><button value="cancel" class="ghost dk" data-i18n="cancel"></button><button id="keySave" value="ok" class="primary" data-i18n="save"></button></div>
+</form></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="i18n.js"></script><script src="panel.js"></script><script src="demo.js"></script><script src="app.js"></script>
+</body>
+</html>
