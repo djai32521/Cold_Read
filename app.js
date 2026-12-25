@@ -68,8 +68,8 @@ function drawPanel() {
       <path d="M${x - 3} 142q3 6 7 1" stroke="#0004" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="mo" d="" fill="#8d3a36" stroke="#6f2b2a" stroke-width="3" stroke-linecap="round"/></g></g></g>`;
   };
   $("#panelSvg").innerHTML = `<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#242136"/><stop offset="1" stop-color="#36314d"/></linearGradient><radialGradient id="sp"><stop offset="0" stop-color="#ffe3b0" stop-opacity=".34"/><stop offset="1" stop-color="#ffe3b0" stop-opacity="0"/></radialGradient><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5636"/><stop offset="1" stop-color="#5d3723"/></linearGradient></defs>
-    <rect width="800" height="330" fill="url(#wall)"/>${Array.from({ length: 17 }, (_, i) => `<path d="M${i * 50} 0v262" stroke="#0000001f" stroke-width="16"/>`).join("")}<rect y="250" width="800" height="20" fill="#0003"/>
-    ${Object.keys(PANEL).map(seat).join("")}<path d="M0 262h800v68H0z" fill="url(#tb)"/><path d="M0 262h800v5H0z" fill="#b97a50"/>
+    <rect x="-800" width="2400" height="330" fill="url(#wall)"/>${Array.from({ length: 49 }, (_, i) => `<path d="M${i * 50 - 800} 0v262" stroke="#0000001f" stroke-width="16"/>`).join("")}<rect x="-800" y="250" width="2400" height="20" fill="#0003"/>
+    ${Object.keys(PANEL).map(seat).join("")}<path d="M-800 262h2400v68H-800z" fill="url(#tb)"/><path d="M-800 262h2400v5H-800z" fill="#b97a50"/>
     ${Object.keys(PANEL).map((id) => { const x = PANEL[id].look.x; return `<g id="n_${id}"><rect x="${x - 72}" y="276" width="144" height="36" rx="6" fill="#f7f2e8"/><text x="${x}" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2733" class="nm"></text><rect x="${x - 58}" y="299" width="116" height="6" rx="3" fill="#ddd3c0"/><rect class="tr" x="${x - 58}" y="299" width="58" height="6" rx="3" fill="#2f8f6b"/></g>`; }).join("")}`;
   names();
 }
